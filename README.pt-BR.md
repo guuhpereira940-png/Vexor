@@ -26,7 +26,7 @@ Na pasta do projeto:
 
 O script instala a aplicação na pasta Programs do usuário e cria um atalho no menu Iniciar, sem solicitar privilégios administrativos. Para fixar, localize VEXOR no Iniciar e selecione Fixar em Iniciar. Para trocar o idioma, use Preferências e reabra a aplicação.
 
-Selecione em Preferências um executável local que você tenha autorização para utilizar. A execução direta dispensa runtimes. O adaptador existente é opcional; os itens do catálogo são informativos e não baixam, instalam ou executam automaticamente binários de terceiros. Outros adaptadores ainda não foram implementados.
+Na primeira execução, abra Biblioteca e use o ícone + para selecionar um ou mais executáveis de jogos instalados que você tenha autorização para utilizar. Selecione um jogo e pressione Jogar (ou dê dois cliques). A biblioteca é persistida localmente; remover uma entrada não exclui o jogo. Não é necessário baixar jogos nem instalar runtimes. Configurações opcionais de runtime existentes aparecem como entradas separadas. Configure-as em Preferências apenas se necessário. Use --clean-preview para inspecionar um perfil vazio e isolado de primeira execução. O adaptador existente é opcional; os itens do catálogo são informativos e não baixam, instalam ou executam automaticamente binários de terceiros. Outros adaptadores ainda não foram implementados.
 
 ## Uso responsável e política antipirataria
 
@@ -36,4 +36,4 @@ Não envie conteúdo protegido, chaves, downloads não autorizados ou pedidos de
 
 ## Estado do desenvolvimento
 
-A versão 0.4.1 é uma prévia de desenvolvimento. Publicação do código não equivale a lançamento de instalador assinado. Instalação e rollback de runtimes precisam de testes isolados. Outros adaptadores, tradução completa, armazenamento em unidades separadas, releases assinadas e compatibilidade mais específica de hardware estão em desenvolvimento. A visibilidade pública não concede licença de redistribuição; ainda não foi definida uma licença.
+A versão 0.5.0 é uma prévia de desenvolvimento. Publicação do código não equivale a lançamento de instalador assinado. Instalação e rollback de runtimes precisam de testes isolados. Outros adaptadores, tradução completa, armazenamento em unidades separadas, releases assinadas e compatibilidade mais específica de hardware estão em desenvolvimento. A visibilidade pública não concede licença de redistribuição; ainda não foi definida uma licença.

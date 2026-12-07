@@ -53,7 +53,7 @@ sealed partial class Studio
         catalogGrid.MouseWheel+=(_,e)=>{if(e is HandledMouseEventArgs h)h.Handled=true;if(catalogGrid.RowCount==0)return;catalogGrid.FirstDisplayedScrollingRowIndex=Math.Clamp(Math.Max(0,catalogGrid.FirstDisplayedScrollingRowIndex)-Math.Sign(e.Delta)*3,0,Math.Max(0,catalogGrid.RowCount-Math.Max(1,catalogGrid.DisplayedRowCount(false))));Sync();};
         t.Controls.Add(card,0,5);
         t.Controls.Add(Txt(T("Estatísticas comunitárias por marca da GPU • não garantem compatibilidade.","Community statistics by GPU vendor • compatibility is not guaranteed."),9,false,Muted),0,6);
-        catalogTimer.Tick+=(_,_)=>{if(currentPage=="runners"&&WindowState!=FormWindowState.Minimized)RefreshCatalog();if(!SessionActive&&!managementBusy&&WindowState!=FormWindowState.Minimized)CheckReleases();};
+        catalogTimer.Tick+=(_,_)=>{if(currentPage=="runners"&&WindowState!=FormWindowState.Minimized)RefreshCatalog();if(!SessionActive&&!managementBusy&&WindowState!=FormWindowState.Minimized&&currentPage=="management")CheckReleases();};
         catalogTimer.Start();FormClosed+=(_,_)=>catalogTimer.Dispose();
     }
     async void RefreshCatalog(bool force=false)

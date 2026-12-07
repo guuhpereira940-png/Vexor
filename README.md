@@ -24,7 +24,7 @@ From the project directory:
 
 The install script publishes VEXOR into the current user's Programs directory and creates a Start menu shortcut. No administrator privileges are requested. Windows controls pinning; open Start, find VEXOR, and choose Pin to Start if desired. To change language, use Preferences and reopen the app.
 
-Select an authorized local executable in Preferences. Direct local launch does not require a runtime. The legacy managed adapter remains optional; catalog entries are informational and do not automatically download, install or execute third-party binaries. Other adapters are not implemented yet.
+On first launch, open Library and use the + icon to select one or more authorized, installed game executables. Select a game and press Play (or double-click). The library persists locally; removing an entry never deletes the game. No game download or runtime is required. Existing optional runtime configurations appear as separate entries. Configure them in Preferences only if needed. Use --clean-preview to inspect an isolated empty first-run profile. The legacy managed adapter remains optional; catalog entries are informational and do not automatically download, install or execute third-party binaries. Other adapters are not implemented yet.
 
 ## Responsible use / anti-piracy policy
 
@@ -34,4 +34,4 @@ Do not submit copyrighted game content, keys, unauthorized downloads or requests
 
 ## Development status
 
-Version 0.4.1 is a development preview. Source publication is not a signed installer release. Runtime installation and rollback must be tested on isolated systems. Additional adapters, complete localization, separate storage volumes, signed releases and broader hardware matching remain work in progress. No license grant is implied by public visibility; a distribution license has not yet been selected.
+Version 0.5.0 is a development preview. Source publication is not a signed installer release. Runtime installation and rollback must be tested on isolated systems. Additional adapters, complete localization, separate storage volumes, signed releases and broader hardware matching remain work in progress. No license grant is implied by public visibility; a distribution license has not yet been selected.

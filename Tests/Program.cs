@@ -74,4 +74,14 @@ if(args.Contains("--catalog-live")){
  Console.WriteLine($"CATALOG {live.Updated} entries={live.Entries.Length} verified={live.Entries.Count(x=>x.RepositoryVerified)}");
  foreach(var e in live.Entries)Console.WriteLine($"{e.Name} | Lab {e.Score} | vendor FPS {e.VendorFps} | vendor reports {e.VendorReports}");
 }
+var libraryTest=Path.Combine(Path.GetTempPath(),"vexor-library-test-"+Guid.NewGuid().ToString("N"));
+try{
+ Directory.CreateDirectory(libraryTest);var file=Path.Combine(libraryTest,"library.json");var exe=Path.Combine(libraryTest,"Example.exe");File.WriteAllText(exe,"test fixture, never executed");
+ Check(GameLibrary.Load(file).Length==0,"first launch empty library");
+ var games=GameLibrary.Add([],exe);Check(games.Length==1&&games[0].Name=="Example","add installed executable");
+ Check(GameLibrary.Add(games,exe).Length==1,"duplicate path ignored");
+ GameLibrary.Save(file,games);Check(GameLibrary.Load(file).SequenceEqual(games),"persist local library");
+ GameLibrary.Save(file,[]);Check(GameLibrary.Load(file).Length==0&&File.Exists(exe),"remove library entry preserves executable");
+ bool bad=false;try{GameLibrary.Add([],"not-an-executable.txt");}catch(ArgumentException){bad=true;}Check(bad,"reject invalid game path");
+}finally{Directory.Delete(libraryTest,true);}
 Console.WriteLine("ALL PASS");

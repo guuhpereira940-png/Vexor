@@ -15,3 +15,4 @@ Migrate-Legacy.ps1
 preferences.json
 language.txt
 migration-*.json
+library.json

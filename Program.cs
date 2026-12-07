@@ -8,23 +8,24 @@ namespace Vexor;
 internal static class Program
 {
     [STAThread]
-    static void Main()
+    static void Main(string[] args)
     {
         ApplicationConfiguration.Initialize(); Application.SetColorMode(SystemColorMode.Dark);
-        Application.Run(new Studio());
+        string? preview=args.Contains("--clean-preview")?Path.Combine(Path.GetTempPath(),"Vexor-clean-preview-"+Guid.NewGuid().ToString("N")):null;
+        Application.Run(new Studio(preview));
     }
 }
 
 sealed partial class Studio : Form
 {
     static readonly Color Bg = Crystal.Background, PanelBg = Crystal.Surface, Ink = Crystal.Text, Muted = Crystal.Muted, Accent = Color.FromArgb(232,232,232);
-    readonly string state = VexorPaths.StateRoot;
-    readonly string root = VexorPaths.RuntimeRoot(RuntimeCatalog.LarpCity.Id);
+    readonly string state;
+    readonly string root;
     readonly TextBox game = new(), runner = new(); readonly RichTextBox log = new();
     readonly GlassSelect console = new(), fps = new(), budget = new();
     readonly CheckBox dred = new(), intro = new(), directLaunch = new();
     readonly Label status = new(), version = new(), disk = new();
-    readonly Button play = new GlassButton(), browseGame = new GlassButton(), browseRunner = new GlassButton();
+    readonly Button browseGame = new GlassButton(), browseRunner = new GlassButton();
     readonly System.Windows.Forms.Timer timer = new() { Interval = 1200 };
     Process? process;
     StreamWriter? writer;
@@ -41,9 +42,10 @@ sealed partial class Studio : Form
     readonly Panel host=new BufferedPanel();
     readonly Dictionary<string,Panel> pages=new();
     readonly Label gpuValue=new(), vramValue=new(), heapValue=new(), subtitle=new();
-    public Studio()
+    public Studio(string? previewRoot=null)
     {
-        Text="VEXOR — Universal Runtime Manager"; Icon=System.Drawing.Icon.ExtractAssociatedIcon(Application.ExecutablePath);
+        state=previewRoot??VexorPaths.StateRoot;root=Path.Combine(state,"runners",RuntimeCatalog.LarpCity.Id);
+        Text=previewRoot==null?"VEXOR — Universal Runtime Manager":"VEXOR — Clean preview"; Icon=System.Drawing.Icon.ExtractAssociatedIcon(Application.ExecutablePath);
         ClientSize=new Size(1160,790); MinimumSize=new Size(940,760);
         StartPosition=FormStartPosition.CenterScreen; BackColor=Bg; ForeColor=Ink;
         Font=new Font("Segoe UI",10);
@@ -51,10 +53,10 @@ sealed partial class Studio : Form
         LoadLanguage();SuspendLayout();BuildShell();
         SetupCombo(console,new[]{"Series S","Series X"});console.AccessibleName=T("Perfil de console","Console profile");SetupCombo(fps,new[]{"30","40","60"});fps.AccessibleName=T("FPS alvo","Target FPS");SetupCombo(budget,new[]{"default","2000"});budget.AccessibleName="Stream Budget";
         dred.Text=T("Ativar diagnóstico DRED","Enable DRED diagnostics");dred.Checked=true;dred.AutoSize=true;intro.Text=T("Manter vídeo de introdução","Keep intro video");intro.AutoSize=true;
-        BuildDashboard();BuildPages();BuildManagementPage();BuildPerformancePage();BuildCatalog();LoadPreferences();LoadCover();
+        BuildDashboard();BuildPages();BuildManagementPage();BuildPerformancePage();BuildCatalog();LoadPreferences();LoadLibrary();
         console.SelectedIndexChanged+=(_,_)=>RefreshInfo();
-        ShowPage("home");ResumeLayout(true);RefreshInfo();RefreshHardware();Shown+=(_,_)=>{CheckReleases();RefreshDashboard();};
-        timer.Tick+=(_,_)=>{if(WindowState==FormWindowState.Minimized)return;RefreshInfo();if(running&&!directLaunch.Checked&&currentPage=="diagnostics")RefreshLog();};timer.Start();
+        ShowPage("home");ResumeLayout(true);RefreshInfo();RefreshHardware();Shown+=(_,_)=>RefreshDashboard();
+        timer.Tick+=(_,_)=>{if(WindowState==FormWindowState.Minimized)return;RefreshInfo();if(running&&!localSession&&currentPage=="diagnostics")RefreshLog();};timer.Start();
         FormClosing+=(_,e)=>{if(running||managementBusy){e.Cancel=true;MessageBox.Show(this,T("Aguarde a operação ativa ou encerre o jogo.","Wait for the active operation or close the game."),T("Sessão ativa","Active session"));}else SavePreferences();};
     }
     void LoadCover(){}
@@ -89,7 +91,7 @@ sealed partial class Studio : Form
                 MarkNavigation(name);
             }finally{host.ResumeLayout(true);}
         }
-        RefreshInfo();if(name=="home")RefreshDashboard();if(name=="runners")RefreshCatalog();if(name=="diagnostics"&&running)RefreshLog();
+        RefreshInfo();if(name=="home")RefreshDashboard();if(name=="runners"){RefreshCatalog();RefreshHardware(true);}if(name=="management"&&available==null&&!managementBusy)CheckReleases();if(name=="diagnostics"&&running&&!localSession)RefreshLog();
     }
     Label Txt(string text,float size=10,bool bold=false,Color? color=null)=>new BufferedLabel(){Text=text,Font=new Font(bold?"Segoe UI Semibold":"Segoe UI",size),ForeColor=color??Ink,Dock=DockStyle.Fill,TextAlign=ContentAlignment.MiddleLeft,Margin=new Padding(0)};
     void Heading(TableLayoutPanel t,string title)
@@ -107,22 +109,22 @@ sealed partial class Studio : Form
     }
     void BuildPages()
     {
-        var g=Page("graphics",65,90,90,90,42,55,-100);Heading(g,T("Gráficos","Graphics"));g.Controls.Add(SettingRow(T("Perfil de console","Console profile"),T("Series S reduz a carga gráfica.","Series S reduces graphics load."),console),0,1);g.Controls.Add(SettingRow(T("FPS alvo","Target FPS"),T("Limite nativo do runner.","Runtime frame limit."),fps),0,2);g.Controls.Add(SettingRow("Stream Budget",T("Default mantém o orçamento do título.","Default preserves the title budget."),budget),0,3);g.Controls.Add(Txt(T("DLSS, Reflex e demais ajustes: menu F10 do Larp.","Other graphics settings: runtime menu."),10,false,Muted),0,4);g.Controls.Add(ActionRight(Nav(T("Salvar configurações","Save settings"),()=>{SavePreferences();status.Text=T("Configurações salvas","Settings saved");ShowPage("home");},true)),0,5);
+        var g=Page("graphics",65,90,90,90,42,55,-100);Heading(g,T("Gráficos do runtime","Runtime graphics"));g.Controls.Add(SettingRow(T("Perfil de console","Console profile"),T("Series S reduz a carga gráfica.","Series S reduces graphics load."),console),0,1);g.Controls.Add(SettingRow(T("FPS alvo","Target FPS"),T("Limite nativo do runner.","Runtime frame limit."),fps),0,2);g.Controls.Add(SettingRow("Stream Budget",T("Default mantém o orçamento do título.","Default preserves the title budget."),budget),0,3);g.Controls.Add(Txt(T("DLSS, Reflex e demais ajustes: menu F10 do Larp.","Other graphics settings: runtime menu."),10,false,Muted),0,4);g.Controls.Add(ActionRight(Nav(T("Salvar configurações","Save settings"),()=>{SavePreferences();status.Text=T("Configurações salvas","Settings saved");ShowPage("home");},true)),0,5);
         var d=Page("diagnostics",65,44,-100,50,24);Heading(d,T("Diagnóstico","Diagnostics"));
         dred.Dock=DockStyle.Fill;dred.ForeColor=Ink;d.Controls.Add(dred,0,1);
         log.Multiline=true;log.ReadOnly=true;log.ScrollBars=RichTextBoxScrollBars.None;log.WordWrap=true;log.Dock=DockStyle.Fill;log.BackColor=PanelBg;log.ForeColor=Ink;log.Font=new Font("Consolas",10);log.BorderStyle=BorderStyle.None;log.Text=T("Nenhuma sessão iniciada.","No session started.");d.Controls.Add(LogSurface(),0,2);
         d.Controls.Add(Actions(Nav(T("Abrir logs","Open logs"),()=>OpenFolder(Path.Combine(state,"logs"))),Nav(T("Registro de crashes","Crash log"),()=>{var id=CurrentTitleId();var f=id==null?"":Path.Combine(DataDir,id,"crashes.log");if(File.Exists(f))Process.Start(new ProcessStartInfo("notepad.exe","\""+f+"\""){UseShellExecute=true});else MessageBox.Show(this,T("Nenhum crash registrado.","No crashes recorded."));})),0,3);
         d.Controls.Add(Txt(T("Logs locais • linhas longas são quebradas para facilitar a leitura.","Local logs • long lines wrap for readability."),9,false,Muted),0,4);
-        var s=Page("settings",65,86,86,50,50,90,55,-100);Heading(s,T("Configurações","Settings"));s.Controls.Add(PathRow(T("Executável do jogo","Game executable"),game,browseGame,()=>{Browse(game,T("Executável|*.exe","Executable|*.exe"));LoadCover();}),0,1);s.Controls.Add(PathRow(T("Executável do Larp","Runtime executable"),runner,browseRunner,()=>{Browse(runner,"Larp|larp.exe");RefreshHardware();}),0,2);intro.Dock=DockStyle.Fill;s.Controls.Add(intro,0,3);directLaunch.Text=T("Executar aplicativo local diretamente (sem runtime)","Launch local application directly (no runtime)");directLaunch.Dock=DockStyle.Fill;directLaunch.CheckedChanged+=(_,_)=>RefreshInfo();s.Controls.Add(directLaunch,0,4);s.Controls.Add(LanguageRow(),0,5);s.Controls.Add(ActionRight(Nav(T("Salvar preferências","Save preferences"),()=>{SavePreferences();ShowPage("home");},true)),0,6);
+        var s=Page("settings",65,86,86,50,50,90,55,-100);Heading(s,T("Configurações","Settings"));s.Controls.Add(PathRow(T("Jogo para runtime opcional","Game for optional runtime"),game,browseGame,()=>{Browse(game,T("Executável|*.exe","Executable|*.exe"));LoadCover();}),0,1);s.Controls.Add(PathRow(T("Executável do Larp","Runtime executable"),runner,browseRunner,()=>{Browse(runner,"Larp|larp.exe");RefreshHardware();}),0,2);intro.Dock=DockStyle.Fill;s.Controls.Add(intro,0,3);directLaunch.Text=T("Desativar configuração de runtime opcional","Disable optional runtime configuration");directLaunch.Dock=DockStyle.Fill;directLaunch.CheckedChanged+=(_,_)=>RefreshInfo();s.Controls.Add(directLaunch,0,4);s.Controls.Add(LanguageRow(),0,5);s.Controls.Add(ActionRight(Nav(T("Salvar preferências","Save preferences"),()=>{SavePreferences();ShowPage("home");},true)),0,6);
     }
-    async void RefreshHardware()
+    async void RefreshHardware(bool queryRuntime=false)
     {
         var selected=runner.Text;
         try{var vals=await Task.Run(()=>{
             string Query(string exe,params string[] args){try{var si=new ProcessStartInfo(exe){UseShellExecute=false,RedirectStandardOutput=true,RedirectStandardError=true,CreateNoWindow=true};foreach(var a in args)si.ArgumentList.Add(a);using var p=Process.Start(si);if(p==null)return "";var o=p.StandardOutput.ReadToEndAsync();var e=p.StandardError.ReadToEndAsync();if(!p.WaitForExit(5000)){p.Kill();return "";}return o.GetAwaiter().GetResult()+" "+e.GetAwaiter().GetResult();}catch{return "";}}
             var raw=Query("nvidia-smi","--query-gpu=name,memory.total","--format=csv,noheader,nounits").Split('\n')[0].Split(',');
             var name=raw.Length>=2?raw[0].Trim().Replace("NVIDIA GeForce ",""):T("Indisponível","Unavailable");var mem=raw.Length>=2&&double.TryParse(raw[1].Trim(),out var mb)?$"{mb/1024:0.#} GB":T("Indisponível","Unavailable");
-            if(name==T("Indisponível","Unavailable")){var fallback=Query("powershell.exe","-NoProfile","-Command","(Get-CimInstance Win32_VideoController | Where-Object {$_.Name -match 'AMD|Radeon|NVIDIA'} | Select-Object -First 1 -ExpandProperty Name)").Trim();if(!string.IsNullOrWhiteSpace(fallback))name=fallback;} var heap=T("Não verificado","Not verified");if(string.Equals(selected,DefaultRunner,StringComparison.OrdinalIgnoreCase)&&File.Exists(selected)){var m=System.Text.RegularExpressions.Regex.Match(Query(selected,"nv-profile"),@"shader heap (?:not set \(the driver's )?(\d+) MiB");if(m.Success)heap=m.Groups[1].Value+" MiB";}return(name,mem,heap);
+            if(name==T("Indisponível","Unavailable")){var fallback=Query("powershell.exe","-NoProfile","-Command","(Get-CimInstance Win32_VideoController | Where-Object {$_.Name -match 'AMD|Radeon|NVIDIA'} | Select-Object -First 1 -ExpandProperty Name)").Trim();if(!string.IsNullOrWhiteSpace(fallback))name=fallback;} var heap=T("Não verificado","Not verified");if(queryRuntime&&!SessionActive&&string.Equals(selected,DefaultRunner,StringComparison.OrdinalIgnoreCase)&&File.Exists(selected)){var m=System.Text.RegularExpressions.Regex.Match(Query(selected,"nv-profile"),@"shader heap (?:not set \(the driver's )?(\d+) MiB");if(m.Success)heap=m.Groups[1].Value+" MiB";}return(name,mem,heap);
         });if(!IsDisposed){gpuValue.Text=vals.name;vramValue.Text=vals.mem;heapValue.Text=vals.heap;RefreshManagement();}}catch{}
     }
 
@@ -147,7 +149,7 @@ sealed partial class Studio : Form
     void OpenLink(string url)=>Process.Start(new ProcessStartInfo(url){UseShellExecute=true});
     void LoadPreferences()
     {
-        game.Text=DefaultGame;runner.Text=DefaultRunner;directLaunch.Checked=!File.Exists(DefaultRunner);
+        game.Text=DefaultGame;runner.Text=DefaultRunner;directLaunch.Checked=true;
         try{if(File.Exists(PrefPath)){var p=JsonSerializer.Deserialize<Preferences>(File.ReadAllText(PrefPath));if(p!=null){game.Text=p.Game;runner.Text=p.Runner;console.SelectedItem=p.Console;fps.SelectedItem=p.Fps;budget.SelectedItem=p.Budget;dred.Checked=p.Dred;intro.Checked=p.Intro;directLaunch.Checked=p.DirectLaunch;}}}catch{}
         if(console.SelectedIndex<0)console.SelectedIndex=0;if(fps.SelectedIndex<0)fps.SelectedIndex=0;if(budget.SelectedIndex<0)budget.SelectedIndex=0;
     }
@@ -158,25 +160,22 @@ sealed partial class Studio : Form
     {
         try{using var doc=JsonDocument.Parse(File.ReadAllText(Path.Combine(root,"runner.json")));SetTextIfChanged(version,RuntimeCatalog.LarpCity.Name+" "+doc.RootElement.GetProperty("version").GetString());}catch{SetTextIfChanged(version,T("Runner personalizado","Custom runtime"));}
         try{var d=new DriveInfo(Path.GetPathRoot(CacheDir)!);SetTextIfChanged(disk,$"{d.AvailableFreeSpace/1073741824d:F2} GiB");}catch{}
-        SetTextIfChanged(subtitle,directLaunch.Checked?T("Aplicativo local selecionado","Local application selected"):(File.Exists(DefaultRunner)?T("Instalado · ","Installed · "):T("Não instalado · ","Not installed · "))+version.Text+" · "+console.Text);
-        bool enabled=!running&&!managementBusy&&File.Exists(game.Text)&&(directLaunch.Checked||File.Exists(runner.Text));
-        if(play.Enabled!=enabled)play.Enabled=enabled;
-        SetTextIfChanged(play,running?T("Em execução","Running"):T("▶  Jogar","▶  Play"));
+        RefreshLibraryState();
     }
-    void LaunchLocal()
+    void LaunchLocal(string executable)
     {
         try{
-            if(!File.Exists(game.Text)||!Path.GetExtension(game.Text).Equals(".exe",StringComparison.OrdinalIgnoreCase))throw new InvalidOperationException(T("Selecione um executável local autorizado.","Select an authorized local executable."));
-            SavePreferences();var path=Path.GetFullPath(game.Text);
+            if(!GameLibrary.IsExecutable(executable)||!File.Exists(executable))throw new InvalidOperationException(T("Selecione um executável local autorizado.","Select an authorized local executable."));
+            var path=Path.GetFullPath(executable);
             var p=new Process{StartInfo=new ProcessStartInfo(path){UseShellExecute=false,WorkingDirectory=Path.GetDirectoryName(path)!},EnableRaisingEvents=true};
-            p.Exited+=(_,_)=>{if(!IsDisposed&&IsHandleCreated)BeginInvoke((Action)(()=>{running=false;p.Dispose();RefreshInfo();status.Text=T("Aplicativo encerrado.","Application closed.");}));};
-            running=true;if(!p.Start()){running=false;p.Dispose();throw new InvalidOperationException("Launch failed.");}status.Text=T("Aplicativo em execução.","Application running.");RefreshInfo();
-        }catch(Exception ex){running=false;RefreshInfo();MessageBox.Show(this,ex.Message);}
+            p.Exited+=(_,_)=>{if(!IsDisposed&&IsHandleCreated)BeginInvoke((Action)(()=>{running=false;localSession=false;p.Dispose();RefreshInfo();status.Text=T("Aplicativo encerrado.","Application closed.");}));};
+            localSession=true;running=true;if(!p.Start()){running=false;p.Dispose();throw new InvalidOperationException("Launch failed.");}status.Text=T("Aplicativo em execução.","Application running.");RefreshInfo();
+        }catch(Exception ex){running=false;localSession=false;RefreshInfo();MessageBox.Show(this,ex.Message);}
     }
     void Launch()
     {
         if(running||managementBusy)return;
-        if(directLaunch.Checked){LaunchLocal();return;}
+        if(directLaunch.Checked){LaunchLocal(game.Text);return;}
         try
         {
             if(Process.GetProcessesByName("larp").Length>0)throw new InvalidOperationException("Já existe uma sessão do Larp em execução.");

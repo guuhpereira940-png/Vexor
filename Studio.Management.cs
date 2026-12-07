@@ -4,7 +4,7 @@ using System.Text.RegularExpressions;
 namespace Vexor;
 sealed partial class Studio
 {
-    const string StudioVersion="0.4.1";
+    const string StudioVersion="0.5.0";
     readonly Label updateLabel=new(), advisorLabel=new(), selfLabel=new();
     readonly TextBox repoInput=new(), publisherInput=new(); readonly CheckBox autoStudio=new();
     readonly Button installRunner=new GlassButton(), applyAdvice=new GlassButton(), applyProfile=new GlassButton(), installSelf=new GlassButton();
