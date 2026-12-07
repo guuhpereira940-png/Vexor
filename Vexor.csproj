@@ -5,6 +5,6 @@
     <UseWindowsForms>true</UseWindowsForms>
     <ImplicitUsings>enable</ImplicitUsings>
     <Nullable>enable</Nullable>
-    <AssemblyName>Vexor</AssemblyName><RootNamespace>Vexor</RootNamespace><Version>0.4.0</Version><Product>VEXOR - Universal Runtime Manager</Product><AssemblyTitle>VEXOR</AssemblyTitle><Description>Universal Runtime Manager</Description>
+    <AssemblyName>Vexor</AssemblyName><RootNamespace>Vexor</RootNamespace><Version>0.4.1</Version><Product>VEXOR - Universal Runtime Manager</Product><AssemblyTitle>VEXOR</AssemblyTitle><Description>Universal Runtime Manager</Description>
       <ApplicationIcon>Assets\vexor.ico</ApplicationIcon></PropertyGroup>
 <ItemGroup><Compile Remove="Tests\**\*.cs;Tools\**\*.cs" /></ItemGroup></Project>

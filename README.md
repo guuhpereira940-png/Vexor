@@ -7,9 +7,9 @@ VEXOR is an independent, customizable Windows game launcher and runtime manager.
 ## Features
 - Monochrome Crystal interface; local game launching with or without the existing optional runtime adapter.
 - Hardware overview and local performance history (when supported telemetry exists).
-- Community recommendations from the public [PortWatch VI](https://github.com/4lwayz/portwatch-vi) tracker and Lab. Data is refreshed when the recommendation page is opened and every five minutes while it is visible and the app is idle; upstream publication times vary.
+- Community recommendations from the public [PortWatch VI](https://github.com/4lwayz/portwatch-vi) tracker and Lab. Data is refreshed when the Runtimes page is opened and every five minutes while it is visible; upstream publication times vary.
 - Heuristic ordering uses community Lab scores, GPU vendor reports, sample count, reported success share and observed RAM/VRAM pressure. These are not measurements for your exact CPU/GPU, minimum system requirements, security audits or guarantees of playability.
-- Known removed, flagged, archived and takedown entries are filtered; candidate GitHub repository availability is checked. Repository availability alone does not establish lawful distribution or trustworthy executables.
+- Known removed, flagged, archived and takedown entries are filtered; candidate GitHub repository availability is checked. During GitHub rate limits, community statistics remain visible but unverified repository links are disabled. Repository availability alone does not establish lawful distribution or trustworthy executables.
 - English and Brazilian Portuguese navigation, main screens and catalog; some legacy diagnostic/error text is still being translated.
 - Local storage under %LOCALAPPDATA%\Vexor. No hardware or session telemetry is uploaded by VEXOR. Public GitHub requests expose ordinary network metadata to the service.
 
@@ -34,4 +34,4 @@ Do not submit copyrighted game content, keys, unauthorized downloads or requests
 
 ## Development status
 
-Version 0.4.0 is a development preview. Source publication is not a signed installer release. Runtime installation and rollback must be tested on isolated systems. Additional adapters, complete localization, separate storage volumes, signed releases and broader hardware matching remain work in progress. No license grant is implied by public visibility; a distribution license has not yet been selected.
+Version 0.4.1 is a development preview. Source publication is not a signed installer release. Runtime installation and rollback must be tested on isolated systems. Additional adapters, complete localization, separate storage volumes, signed releases and broader hardware matching remain work in progress. No license grant is implied by public visibility; a distribution license has not yet been selected.

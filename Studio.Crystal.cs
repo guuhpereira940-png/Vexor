@@ -63,9 +63,9 @@ sealed partial class Studio
     {
         var shell=new BufferedTable{Dock=DockStyle.Fill,ColumnCount=2,RowCount=1,Margin=Padding.Empty,Padding=Padding.Empty,BackColor=Bg};
         shell.ColumnStyles.Add(new ColumnStyle(SizeType.Absolute,192));shell.ColumnStyles.Add(new ColumnStyle(SizeType.Percent,100));shell.RowStyles.Add(new RowStyle(SizeType.Percent,100));Controls.Add(shell);
-        var rail=new BufferedTable{Dock=DockStyle.Fill,ColumnCount=1,RowCount=13,Margin=Padding.Empty,Padding=new Padding(14,18,14,12),BackColor=Color.FromArgb(17,17,17)};
+        var rail=new BufferedTable{Dock=DockStyle.Fill,ColumnCount=1,RowCount=12,Margin=Padding.Empty,Padding=new Padding(14,18,14,12),BackColor=Color.FromArgb(17,17,17)};
         rail.ColumnStyles.Add(new ColumnStyle(SizeType.Percent,100));
-        foreach(var h in new float[]{72,28,46,46,46,46,46,28,46,46,46,-100,44})rail.RowStyles.Add(h<0?new RowStyle(SizeType.Percent,-h):new RowStyle(SizeType.Absolute,h));
+        foreach(var h in new float[]{72,28,46,46,46,46,28,46,46,46,-100,44})rail.RowStyles.Add(h<0?new RowStyle(SizeType.Percent,-h):new RowStyle(SizeType.Absolute,h));
         var logo=new BufferedPanel{Dock=DockStyle.Fill,Margin=new Padding(2,0,0,8),BackColor=rail.BackColor};
         logo.Paint+=(_,e)=>{
             e.Graphics.SmoothingMode=SmoothingMode.AntiAlias;using var b=new SolidBrush(Ink);
@@ -84,15 +84,14 @@ sealed partial class Studio
             navItems.Add(page,b);rail.Controls.Add(b,0,row);
         }
         Add("home",T("Visão geral","Overview"),"\uE80F",2);
-        Add("catalog",T("Recomendados","Recommended"),"\uE8A9",3);
-        Add("graphics",T("Gráficos","Graphics"),"\uE7F4",4);
-        Add("performance",T("Laboratório","Lab"),"\uE9D9",5,OpenPerformance);
-        Add("diagnostics",T("Diagnóstico","Diagnostics"),"\uE7BA",6);
-        rail.Controls.Add(Txt(T("  SISTEMA","  SYSTEM"),8,true,Muted),0,7);
-        Add("runners",T("Runtimes","Runtimes"),"\uE7FC",8);
-        Add("management",T("Atualizações","Updates"),"\uE895",9,()=>{ShowPage("management");RefreshManagement();});
-        Add("settings",T("Preferências","Preferences"),"\uE713",10);
-        rail.Controls.Add(Txt("  VEXOR   /   "+StudioVersion,8,false,Muted),0,12);
+        Add("graphics",T("Gráficos","Graphics"),"\uE7F4",3);
+        Add("performance",T("Laboratório","Lab"),"\uE9D9",4,OpenPerformance);
+        Add("diagnostics",T("Diagnóstico","Diagnostics"),"\uE7BA",5);
+        rail.Controls.Add(Txt(T("  SISTEMA","  SYSTEM"),8,true,Muted),0,6);
+        Add("runners",T("Runtimes","Runtimes"),"\uE7FC",7);
+        Add("management",T("Atualizações","Updates"),"\uE895",8,()=>{ShowPage("management");RefreshManagement();});
+        Add("settings",T("Preferências","Preferences"),"\uE713",9);
+        rail.Controls.Add(Txt("  VEXOR   /   "+StudioVersion,8,false,Muted),0,11);
         shell.Controls.Add(rail,0,0);
         host.Dock=DockStyle.Fill;host.Margin=Padding.Empty;host.BackColor=Bg;
         host.Resize+=(_,_)=>{int side=Math.Max(0,(host.Width-1260)/2);var p=new Padding(24+side,20,24+side,20);if(host.Padding!=p)host.Padding=p;};
@@ -222,6 +221,6 @@ sealed partial class Studio
         historyScroll.Moved+=v=>{if(v>=0&&v<performanceHistory.RowCount)performanceHistory.FirstDisplayedScrollingRowIndex=v;};
         performanceHistory.Scroll+=(_,_)=>UpdateHistoryScroll();performanceHistory.RowsAdded+=(_,_)=>UpdateHistoryScroll();performanceHistory.RowsRemoved+=(_,_)=>UpdateHistoryScroll();performanceHistory.Resize+=(_,_)=>UpdateHistoryScroll();
         performanceHistory.MouseWheel+=(_,e)=>{if(e is HandledMouseEventArgs h)h.Handled=true;if(performanceHistory.RowCount==0)return;int page=Math.Max(1,performanceHistory.DisplayedRowCount(false));int next=Math.Clamp(Math.Max(0,performanceHistory.FirstDisplayedScrollingRowIndex)-Math.Sign(e.Delta)*3,0,Math.Max(0,performanceHistory.RowCount-page));performanceHistory.FirstDisplayedScrollingRowIndex=next;UpdateHistoryScroll();};
-        p.Controls.Add(performanceHistory);p.Controls.Add(historyScroll);historyScroll.BringToFront();return p;
+        historyScroll.Dock=DockStyle.Fill;historyScroll.Margin=Padding.Empty;performanceHistory.Margin=Padding.Empty;var body=new BufferedTable{Dock=DockStyle.Fill,BackColor=PanelBg,Margin=Padding.Empty,ColumnCount=2,RowCount=1};body.ColumnStyles.Add(new ColumnStyle(SizeType.Percent,100));body.ColumnStyles.Add(new ColumnStyle(SizeType.Absolute,14));body.RowStyles.Add(new RowStyle(SizeType.Percent,100));body.Controls.Add(performanceHistory,0,0);body.Controls.Add(historyScroll,1,0);p.Controls.Add(body);return p;
     }
 }

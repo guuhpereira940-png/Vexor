@@ -1,11 +1,11 @@
 using System.Text.Json;
 using System.Net;
 namespace Vexor;
-public sealed record CatalogEntry(string Name,string Repo,double Score,int Reports,double? VendorFps,int VendorReports,double? Works,double? Vram,double? Ram,double Rank);
+public sealed record CatalogEntry(string Name,string Repo,double Score,int Reports,double? VendorFps,int VendorReports,double? Works,double? Vram,double? Ram,double Rank,bool RepositoryVerified=false);
 public static class CommunityCatalog
 {
     static readonly HttpClient Http=new(new HttpClientHandler{AllowAutoRedirect=false}){Timeout=TimeSpan.FromSeconds(15)};
-    static CommunityCatalog(){Http.DefaultRequestHeaders.UserAgent.ParseAdd("Vexor/0.4.0");}
+    static CommunityCatalog(){Http.DefaultRequestHeaders.UserAgent.ParseAdd("Vexor/0.4.1");}
     public const string Source="https://github.com/4lwayz/portwatch-vi";
     const string Base="https://raw.githubusercontent.com/4lwayz/portwatch-vi/main/data/";
     static JsonElement P(JsonElement e,string k)=>e.ValueKind==JsonValueKind.Object&&e.TryGetProperty(k,out var v)?v:default;
@@ -62,16 +62,23 @@ public static class CommunityCatalog
         var t=Get(Base+"tracker.json",ct);var c=Get(Base+"community.json",ct);await Task.WhenAll(t,c);
         var candidates=Parse(await t,await c,vendor,vram,ram);var result=new List<CatalogEntry>();
         // Never download or execute code from the feed. Only verify public repository metadata.
+        bool unavailable=false;
         foreach(var e in candidates.Take(12))
         {
             if(!verified.TryGetValue(e.Repo,out var check)||DateTimeOffset.UtcNow-check.Time>TimeSpan.FromHours(1)){
+                if(unavailable){result.Add(e);continue;}
                 try{
                     using var doc=JsonDocument.Parse(await Get("https://api.github.com/repos/"+e.Repo,ct));var j=doc.RootElement;
                     check=(DateTimeOffset.UtcNow,!True(j,"archived")&&!True(j,"disabled")&&!True(j,"private")&&string.Equals(S(j,"full_name"),e.Repo,StringComparison.OrdinalIgnoreCase));
-                }catch(HttpRequestException){continue;}
-                verified[e.Repo]=check;
+                    verified[e.Repo]=check;
+                }catch(HttpRequestException ex){
+                    if(ex.StatusCode is HttpStatusCode.NotFound or HttpStatusCode.Gone or HttpStatusCode.MovedPermanently){verified[e.Repo]=(DateTimeOffset.UtcNow,false);continue;}
+                    // A rate limit or network failure must not hide the source's community measurements.
+                    // Do not provide a repository link until its availability is verified.
+                    unavailable=true;result.Add(e);continue;
+                }catch(TaskCanceledException) when(!ct.IsCancellationRequested){unavailable=true;result.Add(e);continue;}
             }
-            if(check.Valid)result.Add(e);
+            if(check.Valid)result.Add(e with {RepositoryVerified=true});
         }
         using var communityDoc=JsonDocument.Parse(await c);
         return(result.ToArray(),S(communityDoc.RootElement,"updated"));

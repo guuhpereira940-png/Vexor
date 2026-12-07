@@ -75,7 +75,7 @@ internal class GlassButton : Button
         var rect=new RectangleF(0.75f,0.75f,Width-1.5f,Height-1.5f);
         using var shape=Crystal.Shape(rect,10);
         var fill=!Enabled?Color.FromArgb(23,23,23):Primary?(pressed?Color.FromArgb(194,194,194):hovering?Color.White:Color.FromArgb(232,232,232)):Selected?Color.FromArgb(41,41,41):pressed?Color.FromArgb(47,47,47):hovering?Crystal.Hover:Quiet?Crystal.ParentColor(this):Color.FromArgb(28,28,28);
-        var top=Primary||Quiet&&!Selected&&!hovering?fill:Color.FromArgb(Math.Min(fill.R+5,255),Math.Min(fill.G+5,255),Math.Min(fill.B+5,255));
+        var top=fill;
         using(var brush=new LinearGradientBrush(rect,top,fill,90f))g.FillPath(brush,shape);
         if(!Quiet||Selected||hovering||Focused){using var edge=new Pen(Focused?Color.FromArgb(104,104,104):Primary?Color.FromArgb(210,210,210):Crystal.Line);g.DrawPath(edge,shape);}
         if(Selected){using var marker=new SolidBrush(Color.FromArgb(215,215,215));g.FillRectangle(marker,1,Height/2-9,2,18);}
@@ -134,7 +134,7 @@ internal sealed class GlassSurface:BufferedPanel
         if(Width<3||Height<3){base.OnPaintBackground(e);return;}
         using(var background=new SolidBrush(Crystal.ParentColor(this)))e.Graphics.FillRectangle(background,e.ClipRectangle);e.Graphics.SmoothingMode=SmoothingMode.AntiAlias;
         var r=new RectangleF(.7f,.7f,Width-1.4f,Height-1.4f);using var p=Crystal.Shape(r,15);
-        using var b=new LinearGradientBrush(r,Color.FromArgb(32,32,32),Color.FromArgb(21,21,21),90f);e.Graphics.FillPath(b,p);
+        using var b=new SolidBrush(Crystal.Surface);e.Graphics.FillPath(b,p);
         using var line=new Pen(Crystal.Line);e.Graphics.DrawPath(line,p);
     }
 }

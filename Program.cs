@@ -89,7 +89,7 @@ sealed partial class Studio : Form
                 MarkNavigation(name);
             }finally{host.ResumeLayout(true);}
         }
-        RefreshInfo();if(name=="home")RefreshDashboard();if(name=="catalog")RefreshCatalog();if(name=="diagnostics"&&running)RefreshLog();
+        RefreshInfo();if(name=="home")RefreshDashboard();if(name=="runners")RefreshCatalog();if(name=="diagnostics"&&running)RefreshLog();
     }
     Label Txt(string text,float size=10,bool bold=false,Color? color=null)=>new BufferedLabel(){Text=text,Font=new Font(bold?"Segoe UI Semibold":"Segoe UI",size),ForeColor=color??Ink,Dock=DockStyle.Fill,TextAlign=ContentAlignment.MiddleLeft,Margin=new Padding(0)};
     void Heading(TableLayoutPanel t,string title)
@@ -113,13 +113,6 @@ sealed partial class Studio : Form
         log.Multiline=true;log.ReadOnly=true;log.ScrollBars=RichTextBoxScrollBars.None;log.WordWrap=true;log.Dock=DockStyle.Fill;log.BackColor=PanelBg;log.ForeColor=Ink;log.Font=new Font("Consolas",10);log.BorderStyle=BorderStyle.None;log.Text=T("Nenhuma sessão iniciada.","No session started.");d.Controls.Add(LogSurface(),0,2);
         d.Controls.Add(Actions(Nav(T("Abrir logs","Open logs"),()=>OpenFolder(Path.Combine(state,"logs"))),Nav(T("Registro de crashes","Crash log"),()=>{var id=CurrentTitleId();var f=id==null?"":Path.Combine(DataDir,id,"crashes.log");if(File.Exists(f))Process.Start(new ProcessStartInfo("notepad.exe","\""+f+"\""){UseShellExecute=true});else MessageBox.Show(this,T("Nenhum crash registrado.","No crashes recorded."));})),0,3);
         d.Controls.Add(Txt(T("Logs locais • linhas longas são quebradas para facilitar a leitura.","Local logs • long lines wrap for readability."),9,false,Muted),0,4);
-        var r=Page("runners",65,160,132,110,-100);Heading(r,"Runtimes");
-        var runtimeBody=Grid(1,2);
-        version.Dock=DockStyle.Fill;version.ForeColor=Ink;version.Font=new Font("Segoe UI Semibold",16);runtimeBody.Controls.Add(version,0,0);
-        runtimeBody.Controls.Add(Actions(Nav(T("Releases oficiais","Official releases"),()=>OpenLink("https://github.com/larpcity/larp/releases")),Nav(T("Gerenciar runtime","Manage runtime"),()=>{ShowPage("management");RefreshManagement();},true)),0,1);
-        r.Controls.Add(SectionCard("LarpCity",T("Runtime integrado • instalação local","Integrated runtime • local installation"),runtimeBody),0,1);
-        r.Controls.Add(SectionCard(T("Armazenamento","Storage"),T("Dados mantidos no diretório independente do VEXOR.","Data stays in VEXOR's independent directory."),Actions(Nav(T("Dados e saves","Data and saves"),()=>OpenFolder(DataDir)),Nav(T("Cache de shaders","Shader cache"),()=>OpenFolder(CacheDir)))),0,2);
-        r.Controls.Add(SectionCard(T("Catálogo","Catalog"),T("A integração de outros runtimes ainda está em desenvolvimento.","Additional runtime adapters are in development."),Txt(T("Nenhum outro runtime disponível nesta versão.","Other runtime adapters are not yet available."),10,false,Muted)),0,3);
         var s=Page("settings",65,86,86,50,50,90,55,-100);Heading(s,T("Configurações","Settings"));s.Controls.Add(PathRow(T("Executável do jogo","Game executable"),game,browseGame,()=>{Browse(game,T("Executável|*.exe","Executable|*.exe"));LoadCover();}),0,1);s.Controls.Add(PathRow(T("Executável do Larp","Runtime executable"),runner,browseRunner,()=>{Browse(runner,"Larp|larp.exe");RefreshHardware();}),0,2);intro.Dock=DockStyle.Fill;s.Controls.Add(intro,0,3);directLaunch.Text=T("Executar aplicativo local diretamente (sem runtime)","Launch local application directly (no runtime)");directLaunch.Dock=DockStyle.Fill;directLaunch.CheckedChanged+=(_,_)=>RefreshInfo();s.Controls.Add(directLaunch,0,4);s.Controls.Add(LanguageRow(),0,5);s.Controls.Add(ActionRight(Nav(T("Salvar preferências","Save preferences"),()=>{SavePreferences();ShowPage("home");},true)),0,6);
     }
     async void RefreshHardware()

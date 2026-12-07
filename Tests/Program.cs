@@ -71,7 +71,7 @@ Check(CommunityCatalog.Vendor("RTX 3060")=="NVIDIA"&&CommunityCatalog.Vendor("Ra
 if(args.Contains("--catalog-live")){
  using var ct=new CancellationTokenSource(TimeSpan.FromSeconds(60));
  var live=await CommunityCatalog.Fetch("NVIDIA",12,24,ct.Token);
- Console.WriteLine($"CATALOG {live.Updated} verified={live.Entries.Length}");
+ Console.WriteLine($"CATALOG {live.Updated} entries={live.Entries.Length} verified={live.Entries.Count(x=>x.RepositoryVerified)}");
  foreach(var e in live.Entries)Console.WriteLine($"{e.Name} | Lab {e.Score} | vendor FPS {e.VendorFps} | vendor reports {e.VendorReports}");
 }
 Console.WriteLine("ALL PASS");

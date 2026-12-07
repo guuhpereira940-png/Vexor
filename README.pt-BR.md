@@ -8,9 +8,9 @@ O VEXOR é um lançador de jogos personalizado e gerenciador de runtimes indepen
 
 - Interface Crystal monocromática; execução local direta ou pelo adaptador opcional existente.
 - Visão do hardware e histórico de desempenho local quando há telemetria disponível.
-- Recomendações comunitárias a partir do [PortWatch VI](https://github.com/4lwayz/portwatch-vi) e Lab. Consulta ao abrir a seção e a cada cinco minutos enquanto ela estiver visível e o aplicativo estiver ocioso; a frequência de publicação da fonte varia.
+- Recomendações comunitárias a partir do [PortWatch VI](https://github.com/4lwayz/portwatch-vi) e Lab. Consulta ao abrir a seção Runtimes e a cada cinco minutos enquanto ela estiver visível; a frequência de publicação da fonte varia.
 - Ordenação heurística por pontuação Lab, relatos da marca da GPU, tamanho da amostra, taxa reportada de funcionamento e pressão de RAM/VRAM observada. Não são benchmarks do seu modelo exato de CPU/GPU, requisitos mínimos, auditorias de segurança ou garantias de compatibilidade.
-- Filtragem de registros conhecidos como removidos, sinalizados, arquivados ou sujeitos a retirada; verificação de disponibilidade pública de repositórios candidatos. Disponibilidade não comprova segurança ou regularidade jurídica.
+- Filtragem de registros conhecidos como removidos, sinalizados, arquivados ou sujeitos a retirada; verificação de disponibilidade pública de repositórios candidatos. Durante limites da API GitHub, as estatísticas comunitárias permanecem visíveis, mas links não verificados ficam indisponíveis. Disponibilidade não comprova segurança ou regularidade jurídica.
 - Navegação, telas principais e catálogo em português brasileiro e inglês; algumas mensagens antigas de diagnóstico ainda não estão traduzidas.
 - Dados em %LOCALAPPDATA%\Vexor. O VEXOR não envia logs de sessão ou telemetria de hardware. As consultas públicas ao GitHub expõem metadados de rede normais ao serviço.
 
@@ -36,4 +36,4 @@ Não envie conteúdo protegido, chaves, downloads não autorizados ou pedidos de
 
 ## Estado do desenvolvimento
 
-A versão 0.4.0 é uma prévia de desenvolvimento. Publicação do código não equivale a lançamento de instalador assinado. Instalação e rollback de runtimes precisam de testes isolados. Outros adaptadores, tradução completa, armazenamento em unidades separadas, releases assinadas e compatibilidade mais específica de hardware estão em desenvolvimento. A visibilidade pública não concede licença de redistribuição; ainda não foi definida uma licença.
+A versão 0.4.1 é uma prévia de desenvolvimento. Publicação do código não equivale a lançamento de instalador assinado. Instalação e rollback de runtimes precisam de testes isolados. Outros adaptadores, tradução completa, armazenamento em unidades separadas, releases assinadas e compatibilidade mais específica de hardware estão em desenvolvimento. A visibilidade pública não concede licença de redistribuição; ainda não foi definida uma licença.

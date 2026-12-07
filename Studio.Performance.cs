@@ -11,8 +11,8 @@ sealed partial class Studio
     bool loadingPerformance;
     void BuildPerformancePage()
     {
-        var t=Page("performance",65,35,205,88,-100,50);
-        Heading(t,"Performance Lab");
+        var t=Page("performance",65,35,205,88,-100);
+        t.Controls.Add(InlineActions(Txt("Performance Lab",25,true),IconAction("\uE72C",T("Atualizar histórico","Refresh history"),null,(GlassButton)performanceRefresh)),0,0);
         t.Controls.Add(Txt(T("Histórico local · dados reportados pelo runner · menus e gameplay misturados","Local history · runtime-reported data · menus and gameplay mixed"),9,false,Muted),0,1);
         performanceHistory.Dock=DockStyle.Fill;
         performanceHistory.BackgroundColor=PanelBg; performanceHistory.GridColor=Crystal.Line; performanceHistory.BorderStyle=BorderStyle.None;performanceHistory.CellBorderStyle=DataGridViewCellBorderStyle.SingleHorizontal;performanceHistory.ColumnHeadersBorderStyle=DataGridViewHeaderBorderStyle.None;performanceHistory.RowTemplate.Height=34;performanceHistory.ColumnHeadersHeight=34;performanceHistory.ScrollBars=ScrollBars.None;
@@ -22,7 +22,7 @@ sealed partial class Studio
         performanceHistory.SelectionMode=DataGridViewSelectionMode.FullRowSelect;
         performanceHistory.AutoSizeColumnsMode=DataGridViewAutoSizeColumnsMode.Fill;
         performanceHistory.EnableHeadersVisualStyles=false;
-        performanceHistory.ColumnHeadersDefaultCellStyle=new(){BackColor=Bg,ForeColor=Ink};
+        performanceHistory.ColumnHeadersDefaultCellStyle=new(){BackColor=PanelBg,ForeColor=Muted,SelectionBackColor=PanelBg,SelectionForeColor=Muted};
         performanceHistory.DefaultCellStyle=new(){BackColor=PanelBg,ForeColor=Ink,SelectionBackColor=Color.FromArgb(45,45,45),SelectionForeColor=Ink};
         performanceHistory.Columns.Add("session",T("Sessão (local)","Session (local)")); performanceHistory.Columns[0].FillWeight=180;
         performanceHistory.Columns.Add("count",T("Janelas","Windows")); performanceHistory.Columns.Add("fps",T("FPS méd.","Mean FPS"));
@@ -37,8 +37,8 @@ sealed partial class Studio
         performanceChart.Paint+=(_,e)=>DrawPerformance(e.Graphics,performanceChart.ClientRectangle);
         performanceChart.Resize+=(_,_)=>performanceChart.Invalidate();
         t.Controls.Add(Surface(performanceChart,new Padding(12),new Padding(0,0,0,8)),0,4);
-        Style(performanceRefresh,T("Atualizar histórico","Refresh history"),220,false);performanceRefresh.Dock=DockStyle.Fill;
-        performanceRefresh.Click+=async(_,_)=>await LoadPerformanceHistory();t.Controls.Add(ActionRight(performanceRefresh),0,5);
+
+        performanceRefresh.Click+=async(_,_)=>await LoadPerformanceHistory();
     }
     async void OpenPerformance()
     {

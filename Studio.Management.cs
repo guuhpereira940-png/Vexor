@@ -4,7 +4,7 @@ using System.Text.RegularExpressions;
 namespace Vexor;
 sealed partial class Studio
 {
-    const string StudioVersion="0.4.0";
+    const string StudioVersion="0.4.1";
     readonly Label updateLabel=new(), advisorLabel=new(), selfLabel=new();
     readonly TextBox repoInput=new(), publisherInput=new(); readonly CheckBox autoStudio=new();
     readonly Button installRunner=new GlassButton(), applyAdvice=new GlassButton(), applyProfile=new GlassButton(), installSelf=new GlassButton();
@@ -18,21 +18,22 @@ sealed partial class Studio
     string InstalledTag(){try{using var j=JsonDocument.Parse(File.ReadAllText(Path.Combine(root,"runner.json")));return j.RootElement.GetProperty("version").GetString()??"";}catch{return "";}}
     void BuildManagementPage()
     {
-        var t=Page("management",65,178,178,122,-100);Heading(t,T("Atualizações","Updates"));
-        var releaseBody=new BufferedTable{ColumnCount=1,RowCount=2,Dock=DockStyle.Fill,BackColor=Color.Transparent,Margin=Padding.Empty};
-        releaseBody.RowStyles.Add(new RowStyle(SizeType.Percent,100));releaseBody.RowStyles.Add(new RowStyle(SizeType.Absolute,46));releaseBody.ColumnStyles.Add(new ColumnStyle(SizeType.Percent,100));
-        updateLabel.ForeColor=Muted;updateLabel.Dock=DockStyle.Fill;updateLabel.TextAlign=ContentAlignment.MiddleLeft;releaseBody.Controls.Add(updateLabel,0,0);
-        Style(installRunner,T("Instalar pacote FULL","Install FULL package"),220,false);installRunner.Enabled=false;installRunner.Click+=async(_,_)=>await InstallRunner();
-        releaseBody.Controls.Add(Actions(Nav(T("Consultar releases","Check releases"),()=>CheckReleases()),installRunner),0,1);
-        t.Controls.Add(SectionCard("Runtime",T("LarpCity • releases oficiais do GitHub","LarpCity • official GitHub releases"),releaseBody),0,1);
-        var advisorBody=new BufferedTable{ColumnCount=1,RowCount=2,Dock=DockStyle.Fill,BackColor=Color.Transparent,Margin=Padding.Empty};
-        advisorBody.RowStyles.Add(new RowStyle(SizeType.Percent,100));advisorBody.RowStyles.Add(new RowStyle(SizeType.Absolute,46));advisorBody.ColumnStyles.Add(new ColumnStyle(SizeType.Percent,100));
-        advisorLabel.ForeColor=Muted;advisorLabel.Dock=DockStyle.Fill;advisorLabel.TextAlign=ContentAlignment.MiddleLeft;advisorBody.Controls.Add(advisorLabel,0,0);
-        Style(applyAdvice,T("Aplicar perfil adaptativo","Apply adaptive profile"),220,false);applyAdvice.Click+=(_,_)=>ApplyAdvice();
-        Style(applyProfile,T("Aplicar perfil NVIDIA","Apply NVIDIA profile"),220,false);applyProfile.Click+=async(_,_)=>await ApplyNvidia();
-        advisorBody.Controls.Add(Actions(applyAdvice,applyProfile),0,1);
-        t.Controls.Add(SectionCard("Advisor",T("Recomendações iniciais de configuração para o hardware detectado.","Initial settings suggestions for detected hardware."),advisorBody),0,2);
-        t.Controls.Add(SectionCard(T("Manutenção","Maintenance"),T("Alterações bloqueadas durante uma sessão de jogo.","Changes are blocked during a game session."),Actions(Nav(T("Atualizar VEXOR","Update VEXOR"),()=>ShowPage("selfupdate")),Nav(T("Restaurar runtime anterior","Restore previous runtime"),()=>RestoreRunner()))),0,3);
+        var t=Page("management",65,32,96,96,32,112,74,-100);
+        t.Controls.Add(InlineActions(Txt(T("Atualizações","Updates"),25,true),IconAction("\uE72C",T("Consultar versões","Check versions"),()=>CheckReleases())),0,0);
+        t.Controls.Add(Txt(T("Versões","Versions"),13,true),0,1);
+        updateLabel.ForeColor=Muted;updateLabel.TextAlign=ContentAlignment.MiddleLeft;
+        IconAction("\uE896",T("Instalar atualização do runtime","Install runtime update"),null,(GlassButton)installRunner);installRunner.Enabled=false;installRunner.Click+=async(_,_)=>await InstallRunner();
+        t.Controls.Add(SectionCard("LarpCity","",InlineActions(updateLabel,(GlassButton)installRunner,IconAction("\uE8A7",T("Releases oficiais","Official releases"),()=>OpenLink("https://github.com/"+RuntimeCatalog.LarpCity.Repository+"/releases")))),0,2);
+        var selfStatus=new BufferedLabel{ForeColor=Muted,TextAlign=ContentAlignment.MiddleLeft};
+        selfLabel.TextChanged+=(_,_)=>selfStatus.Text=selfLabel.Text;
+        selfStatus.Text="VEXOR "+StudioVersion;
+        t.Controls.Add(SectionCard("VEXOR","",InlineActions(selfStatus,IconAction("\uE713",T("Configurar atualizações","Configure updates"),()=>ShowPage("selfupdate")),IconAction("\uE8A7",T("Repositório VEXOR","VEXOR repository"),()=>OpenLink("https://github.com/guuhpereira940-png/Vexor")))),0,3);
+        t.Controls.Add(Txt("Advisor",13,true),0,4);
+        advisorLabel.ForeColor=Muted;advisorLabel.TextAlign=ContentAlignment.MiddleLeft;
+        IconAction("\uE73E",T("Aplicar perfil adaptativo","Apply adaptive profile"),null,(GlassButton)applyAdvice);applyAdvice.Click+=(_,_)=>ApplyAdvice();
+        IconAction("\uE950",T("Aplicar perfil NVIDIA","Apply NVIDIA profile"),null,(GlassButton)applyProfile);applyProfile.Click+=async(_,_)=>await ApplyNvidia();
+        t.Controls.Add(Surface(InlineActions(advisorLabel,(GlassButton)applyAdvice,(GlassButton)applyProfile),new Padding(14,8,14,8),new Padding(0,0,0,8)),0,5);
+        t.Controls.Add(Surface(InlineActions(Txt(T("Restaurar versão anterior do runtime","Restore previous runtime version"),10,false,Muted),IconAction("\uE7A7",T("Restaurar versão anterior","Restore previous version"),()=>RestoreRunner())),new Padding(14,8,14,8),new Padding(0,0,0,8)),0,6);
         var s=Page("selfupdate",65,38,48,38,48,42,52,65,55,-100);Heading(s,T("Atualização do VEXOR","VEXOR update"));
         s.Controls.Add(Txt(T("GitHub público (proprietário/repositório)","Public GitHub (owner/repository)"),10,true),0,1);
         repoInput.BorderStyle=BorderStyle.None;repoInput.Dock=DockStyle.Fill;repoInput.BackColor=PanelBg;repoInput.ForeColor=Ink;repoInput.PlaceholderText="usuario/Vexor";s.Controls.Add(repoInput,0,2);
@@ -41,7 +42,7 @@ sealed partial class Studio
         autoStudio.Text=T("Instalar atualizações assinadas automaticamente ao abrir","Install signed updates automatically at startup");autoStudio.Dock=DockStyle.Fill;s.Controls.Add(autoStudio,0,5);
         s.Controls.Add(Nav(T("Salvar e verificar","Save and check"),()=>{var v=repoInput.Text.Trim();var cert=publisherInput.Text.Trim().Replace(" ","").ToUpperInvariant();if(!Management.ValidRepo(v)||!Regex.IsMatch(cert,@"^[A-F0-9]{40}$"))throw new ArgumentException("Informe repositório e thumbprint válidos.");Directory.CreateDirectory(state);File.WriteAllText(RepoPath,v);File.WriteAllText(PublisherPath,cert);File.WriteAllText(AutoPath,autoStudio.Checked?"1":"0");selfChecked=false;CheckReleases();}),0,6);
         selfLabel.Dock=DockStyle.Fill;selfLabel.ForeColor=Muted;s.Controls.Add(selfLabel,0,7);
-        Style(installSelf,T("Instalar atualização assinada","Install signed update"),240,false);installSelf.Dock=DockStyle.Fill;installSelf.Enabled=false;installSelf.Click+=async(_,_)=>await DownloadSelf(false);s.Controls.Add(installSelf,0,8);
+        IconAction("\uE896",T("Instalar atualização assinada","Install signed update"),null,(GlassButton)installSelf);installSelf.Enabled=false;installSelf.Click+=async(_,_)=>await DownloadSelf(false);s.Controls.Add(InlineActions(Txt(T("Pacote assinado","Signed package"),10,false,Muted),(GlassButton)installSelf),0,8);
         s.Controls.Add(Txt("Versão "+StudioVersion+". Exige MSI assinado, certificado fixado e SHA-256 da release.",10,false,Muted),0,9);
         try{repoInput.Text=Repo;if(File.Exists(PublisherPath))publisherInput.Text=File.ReadAllText(PublisherPath);autoStudio.Checked=File.Exists(AutoPath)&&File.ReadAllText(AutoPath)=="1";}catch{}
     }
