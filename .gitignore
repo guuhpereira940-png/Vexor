@@ -16,3 +16,4 @@ preferences.json
 language.txt
 migration-*.json
 library.json
+local-sessions.jsonl

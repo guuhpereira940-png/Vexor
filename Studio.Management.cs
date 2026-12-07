@@ -4,7 +4,7 @@ using System.Text.RegularExpressions;
 namespace Vexor;
 sealed partial class Studio
 {
-    const string StudioVersion="0.5.0";
+    const string StudioVersion="0.6.0";
     readonly Label updateLabel=new(), advisorLabel=new(), selfLabel=new();
     readonly TextBox repoInput=new(), publisherInput=new(); readonly CheckBox autoStudio=new();
     readonly Button installRunner=new GlassButton(), applyAdvice=new GlassButton(), applyProfile=new GlassButton(), installSelf=new GlassButton();
@@ -12,7 +12,7 @@ sealed partial class Studio
     Advice? advice;
     bool managementBusy, nvidia, amd, selfChecked; bool RunnerUpdateNeeded(Release r)=>!File.Exists(DefaultRunner)&&string.IsNullOrEmpty(InstalledTag())||Management.Newer(r.Tag,InstalledTag());
     string RepoPath=>Path.Combine(state,"update-repository.txt"); string PublisherPath=>Path.Combine(state,"update-publisher.txt"); string AutoPath=>Path.Combine(state,"update-auto.txt");
-    string Repo=>File.Exists(RepoPath)?File.ReadAllText(RepoPath).Trim():"";
+    string Repo=>File.Exists(RepoPath)?File.ReadAllText(RepoPath).Trim():"guuhpereira940-png/Vexor";
     bool SessionActive=>running||Process.GetProcessesByName("larp").Length>0;
     bool ManagedRunner{get{try{return !directLaunch.Checked&&string.Equals(Path.GetFullPath(runner.Text),Path.GetFullPath(DefaultRunner),StringComparison.OrdinalIgnoreCase);}catch{return false;}}}
     string InstalledTag(){try{using var j=JsonDocument.Parse(File.ReadAllText(Path.Combine(root,"runner.json")));return j.RootElement.GetProperty("version").GetString()??"";}catch{return "";}}
@@ -27,7 +27,7 @@ sealed partial class Studio
         var selfStatus=new BufferedLabel{ForeColor=Muted,TextAlign=ContentAlignment.MiddleLeft};
         selfLabel.TextChanged+=(_,_)=>selfStatus.Text=selfLabel.Text;
         selfStatus.Text="VEXOR "+StudioVersion;
-        t.Controls.Add(SectionCard("VEXOR","",InlineActions(selfStatus,IconAction("\uE713",T("Configurar atualizações","Configure updates"),()=>ShowPage("selfupdate")),IconAction("\uE8A7",T("Repositório VEXOR","VEXOR repository"),()=>OpenLink("https://github.com/guuhpereira940-png/Vexor")))),0,3);
+        t.Controls.Add(SectionCard("VEXOR","",InlineActions(selfStatus,IconAction("\uE713",T("Configurar atualizações","Configure updates"),()=>ShowPage("selfupdate")),IconAction("\uE8A7",T("Repositório VEXOR","VEXOR repository"),()=>OpenLink("https://github.com/guuhpereira940-png/Vexor/releases/latest")))),0,3);
         t.Controls.Add(Txt("Advisor",13,true),0,4);
         advisorLabel.ForeColor=Muted;advisorLabel.TextAlign=ContentAlignment.MiddleLeft;
         IconAction("\uE73E",T("Aplicar perfil adaptativo","Apply adaptive profile"),null,(GlassButton)applyAdvice);applyAdvice.Click+=(_,_)=>ApplyAdvice();
@@ -51,7 +51,7 @@ sealed partial class Studio
         if(managementBusy)return;managementBusy=true;available=null;selfRelease=null;updateLabel.Text=T("Consultando GitHub…","Checking GitHub…");installRunner.Enabled=false;installSelf.Enabled=false;
         try{available=await Management.Latest(Management.Upstream);updateLabel.Text=$"Larp instalado: {InstalledTag()} · GitHub: {available.Tag}\r\n"+(RunnerUpdateNeeded(available)?T("Atualização disponível. FULL preserva dados externos.","Update available. FULL preserves external data."):T("Nenhuma versão estável mais recente identificada.","No newer stable version found."));}
         catch(Exception ex){updateLabel.Text="Consulta Larp: "+ex.Message;}
-        try{var repo=Repo;if(Management.ValidRepo(repo)){selfRelease=await Management.Latest(repo);selfLabel.Text=$"VEXOR {StudioVersion} · GitHub {selfRelease.Tag}";installSelf.Enabled=Management.Newer(selfRelease.Tag,StudioVersion)&&SelfAsset()!=null;}else selfLabel.Text=T("Defina o repositório público para ativar a consulta automática.","Set the public repository to enable automatic checks.");}
+        try{var repo=Repo;if(Management.ValidRepo(repo)){selfRelease=await Management.Latest(repo);selfLabel.Text=$"VEXOR {StudioVersion} · GitHub {selfRelease.Tag}"+(Management.Newer(selfRelease.Tag,StudioVersion)&&SelfAsset()==null?T(" · Download manual na página de releases"," · Manual download on releases page"):"");installSelf.Enabled=Management.Newer(selfRelease.Tag,StudioVersion)&&SelfAsset()!=null;}else selfLabel.Text=T("Defina o repositório público para ativar a consulta automática.","Set the public repository to enable automatic checks.");}
         catch(Exception ex){selfLabel.Text="Consulta Studio: "+ex.Message;}
         finally{managementBusy=false;RefreshManagement();}
     if(!selfChecked){selfChecked=true;if(autoStudio.Checked&&installSelf.Enabled&&!SessionActive)await DownloadSelf(true);}

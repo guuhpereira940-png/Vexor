@@ -1,39 +1,54 @@
-# VEXOR — Universal Runtime Manager
+# VEXOR — Launcher de jogos
 
-[English](README.md) | Português (Brasil)
+[English](README.md) · [Baixar versão mais recente](https://github.com/guuhpereira940-png/Vexor/releases/latest)
 
-O VEXOR é um lançador de jogos personalizado e gerenciador de runtimes independente para Windows. Seu objetivo é organizar jogos e aplicativos locais, apresentar recomendações informativas adaptadas ao hardware e simplificar a execução e o acompanhamento de sessões. Não é um port de jogo, emulador, distribuidor de jogos ou projeto de desenvolvimento de camadas de compatibilidade.
+O VEXOR é um launcher independente para jogos e aplicativos Windows já instalados. Oferece biblioteca local persistente, perfis individuais, informações de hardware e gerenciamento opcional de runtimes. Não é loja, port, emulador ou distribuidor de jogos.
 
-## Funcionalidades
+## Download
 
-- Interface Crystal monocromática; execução local direta ou pelo adaptador opcional existente.
-- Visão do hardware e histórico de desempenho local quando há telemetria disponível.
-- Recomendações comunitárias a partir do [PortWatch VI](https://github.com/4lwayz/portwatch-vi) e Lab. Consulta ao abrir a seção Runtimes e a cada cinco minutos enquanto ela estiver visível; a frequência de publicação da fonte varia.
-- Ordenação heurística por pontuação Lab, relatos da marca da GPU, tamanho da amostra, taxa reportada de funcionamento e pressão de RAM/VRAM observada. Não são benchmarks do seu modelo exato de CPU/GPU, requisitos mínimos, auditorias de segurança ou garantias de compatibilidade.
-- Filtragem de registros conhecidos como removidos, sinalizados, arquivados ou sujeitos a retirada; verificação de disponibilidade pública de repositórios candidatos. Durante limites da API GitHub, as estatísticas comunitárias permanecem visíveis, mas links não verificados ficam indisponíveis. Disponibilidade não comprova segurança ou regularidade jurídica.
-- Navegação, telas principais e catálogo em português brasileiro e inglês; algumas mensagens antigas de diagnóstico ainda não estão traduzidas.
-- Dados em %LOCALAPPDATA%\Vexor. O VEXOR não envia logs de sessão ou telemetria de hardware. As consultas públicas ao GitHub expõem metadados de rede normais ao serviço.
+Abra [Releases](https://github.com/guuhpereira940-png/Vexor/releases/latest) e expanda **Assets**.
 
-## Compilar e instalar
+| Arquivo | Finalidade |
+| --- | --- |
+| Vexor-Setup-win-x64.exe | Recomendado: instala no perfil do usuário e cria atalho no Iniciar. |
+| Vexor-Portable-win-x64.zip | Extraia e abra Vexor.exe sem instalar. |
+| SHA256SUMS.txt | Verificação de integridade dos downloads. |
 
-Requisitos: Windows 10/11, SDK .NET 10 para compilar e .NET 10 Desktop Runtime para executar builds dependentes do framework.
+Windows 10/11 x64. O pacote inclui o runtime .NET Desktop, dispensando SDK ou instalação separada do .NET. A prévia **não tem assinatura Authenticode**. O Windows pode exibir um aviso. Verifique a origem e o hash antes de decidir executar; não desative proteções de segurança.
 
-Na pasta do projeto:
+## Primeiros passos
+
+1. Execute o instalador e confirme. Abra o VEXOR pelo Iniciar. Para fixá-lo, clique com o botão direito na entrada do menu e escolha Fixar em Iniciar.
+2. Em **Biblioteca**, use **Adicionar jogo (+)** ou a lupa para localizar instalações Steam/Epic. Outras lojas podem ser adicionadas manualmente.
+3. Selecione o executável real de um jogo instalado legalmente. A descoberta Steam identifica pastas; a Epic pode sugerir o executável registrado no manifesto. Confirme a seleção.
+4. Confira o nome e diretório de trabalho sugeridos. Deixe os argumentos vazios, salvo quando precisar de opções oficialmente suportadas pelo jogo. A execução nativa é o padrão, sem runtime extra.
+5. Clique em **Adicionar**, selecione o jogo e pressione o ícone de reprodução ou dê dois cliques. A engrenagem edita seu perfil, o histórico mostra processos encerrados e códigos de saída, e a lixeira remove apenas a entrada da biblioteca.
+6. Altere o idioma em Preferências e reabra o VEXOR. O ícone de ajuda na Biblioteca abre o guia.
+
+## Solução de problemas
+
+- Jogo não abre: confira executável e diretório de trabalho, remova argumentos personalizados e tente iniciar pela loja oficial. O VEXOR não contorna autenticação, licenciamento ou DRM. Um processo pode abrir outro processo; código de saída zero não garante gameplay.
+- Jogo não localizado: adicione manualmente pelo +. A descoberta apenas lê manifestos locais Steam/Epic e não baixa jogos.
+- Runtime opcional: use somente software legal e compatível de fontes oficiais. O adaptador existente é separado dos perfis nativos e não funciona com qualquer jogo. O catálogo é informativo.
+- Desempenho: Laboratório exibe telemetria de runtime disponível. O histórico nativo registra duração do processo e código de saída, não FPS.
+- Atualizações: abra Atualizações ou Releases. Prévias sem assinatura exigem download manual. A instalação automática permanece limitada a MSI assinado, com digest e certificado do publicador configurado.
+- Dados: biblioteca, preferências e histórico ficam em %LOCALAPPDATA%\Vexor, inclusive no modo portátil. Atualizações preservam esses arquivos.
+- Verificar SHA-256: execute Get-FileHash -Algorithm SHA256 no PowerShell sobre o arquivo baixado e compare com SHA256SUMS.txt. Hash não substitui assinatura.
+
+## Runtimes opcionais e privacidade
+
+Os metadados públicos do [PortWatch VI](https://github.com/4lwayz/portwatch-vi) aparecem em Runtimes, com ordenação heurística baseada no hardware. Não garantem compatibilidade, legalidade ou desempenho. Limites da API GitHub desabilitam links não verificados. O catálogo não baixa nem executa binários automaticamente. O VEXOR não envia logs de hardware ou sessões; consultas públicas expõem metadados normais de conexão.
+
+## Uso responsável
+
+**O VEXOR não apoia, incentiva, facilita ou promove pirataria.** Não desenvolve, contribui com ou distribui ports, arquivos de jogos, versões vazadas, cracks, chaves ou mecanismos de contorno de DRM. Use apenas software que tenha autorização legal para utilizar e respeite licenças, termos e direitos autorais. O VEXOR não possui afiliação com editoras, lojas, projetos de runtime ou PortWatch. Não publique conteúdo ou links não autorizados nas issues.
+
+## Desenvolvimento
+
+Compile no Windows com SDK .NET 10:
 
     dotnet build Vexor.csproj -c Release
     dotnet run --project Tests/Tests.csproj
-    powershell -NoProfile -File .\Install-Vexor.ps1
+    dotnet publish Vexor.csproj -c Release -r win-x64 --self-contained true -p:PublishSingleFile=true -p:IncludeNativeLibrariesForSelfExtract=true -p:EnableCompressionInSingleFile=true
 
-O script instala a aplicação na pasta Programs do usuário e cria um atalho no menu Iniciar, sem solicitar privilégios administrativos. Para fixar, localize VEXOR no Iniciar e selecione Fixar em Iniciar. Para trocar o idioma, use Preferências e reabra a aplicação.
-
-Na primeira execução, abra Biblioteca e use o ícone + para selecionar um ou mais executáveis de jogos instalados que você tenha autorização para utilizar. Selecione um jogo e pressione Jogar (ou dê dois cliques). A biblioteca é persistida localmente; remover uma entrada não exclui o jogo. Não é necessário baixar jogos nem instalar runtimes. Configurações opcionais de runtime existentes aparecem como entradas separadas. Configure-as em Preferências apenas se necessário. Use --clean-preview para inspecionar um perfil vazio e isolado de primeira execução. O adaptador existente é opcional; os itens do catálogo são informativos e não baixam, instalam ou executam automaticamente binários de terceiros. Outros adaptadores ainda não foram implementados.
-
-## Uso responsável e política antipirataria
-
-**O VEXOR não apoia, incentiva, facilita ou promove pirataria.** Não desenvolvemos, contribuímos com ou distribuímos nenhum port de jogo. Não disponibilizamos arquivos de jogos, versões vazadas, cracks, chaves, mecanismos de contorno de DRM ou links para cópias não autorizadas. Os usuários devem obter software legalmente e respeitar licenças, termos de serviço e direitos autorais. O VEXOR não possui afiliação com editoras de jogos, plataformas, projetos de runtime ou o PortWatch. Marcas e softwares de terceiros pertencem aos seus titulares. Os dados públicos comunitários são utilizados apenas como metadados informativos; a presença de um projeto não representa endosso.
-
-Não envie conteúdo protegido, chaves, downloads não autorizados ou pedidos de contorno de proteções em issues ou pull requests. Relate problemas de segurança de forma privada quando possível.
-
-## Estado do desenvolvimento
-
-A versão 0.5.0 é uma prévia de desenvolvimento. Publicação do código não equivale a lançamento de instalador assinado. Instalação e rollback de runtimes precisam de testes isolados. Outros adaptadores, tradução completa, armazenamento em unidades separadas, releases assinadas e compatibilidade mais específica de hardware estão em desenvolvimento. A visibilidade pública não concede licença de redistribuição; ainda não foi definida uma licença.
+Use --clean-preview para testar perfil vazio isolado. Install-Vexor.ps1 é destinado a desenvolvedores. Avisos de licença Microsoft estão em Licenses e incorporados no instalador. Esta é uma prévia: releases assinadas, tradução integral, descoberta mais ampla e perfis com múltiplos runtimes independentes continuam pendentes. Ainda não há licença separada de redistribuição do código-fonte.

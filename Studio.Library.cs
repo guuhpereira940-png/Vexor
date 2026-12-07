@@ -14,7 +14,7 @@ sealed partial class Studio
     void BuildDashboard()
     {
         var t=Page("home",58,33,40,-100,84,35,112,28);
-        t.Controls.Add(InlineActions(Txt(T("Biblioteca","Library"),25,true),IconAction("\uE710",T("Adicionar jogo","Add game"),AddLocalGame,addGame)),0,0);
+        t.Controls.Add(InlineActions(Txt(T("Biblioteca","Library"),25,true),IconAction("\uE710",T("Adicionar jogo","Add game"),AddLocalGame,addGame),IconAction("\uE721",T("Localizar jogos instalados","Discover installed games"),DiscoverGames),IconAction("\uE897",T("Guia de uso","User guide"),()=>OpenLink("https://github.com/guuhpereira940-png/Vexor#quick-start"))),0,0);
         t.Controls.Add(Txt(T("Seus jogos e aplicativos instalados, em um só lugar.","Your installed games and apps, in one place."),10,false,Muted),0,1);
         libraryHint.Dock=DockStyle.Fill;libraryHint.ForeColor=Muted;libraryHint.TextAlign=ContentAlignment.MiddleLeft;libraryHint.AutoEllipsis=true;
         t.Controls.Add(libraryHint,0,2);
@@ -50,7 +50,7 @@ sealed partial class Studio
         subtitle.Dock=DockStyle.Fill;subtitle.ForeColor=Muted;subtitle.AutoEllipsis=true;selected.Controls.Add(subtitle,0,1);
         IconAction("\uE74D",T("Remover da biblioteca","Remove from library"),RemoveLocalGame,removeGame);
         IconAction("\uE768",T("Jogar","Play"),LaunchSelected,launchGame);
-        t.Controls.Add(Surface(InlineActions(selected,removeGame,launchGame),new Padding(14,10,10,10),new Padding(0,0,0,8)),0,4);
+        t.Controls.Add(Surface(InlineActions(selected,IconAction("\uE713",T("Perfil do jogo","Game profile"),EditSelected,editGame),IconAction("\uE81C",T("Histórico do jogo","Game history"),ShowGameHistory,gameHistory),removeGame,launchGame),new Padding(14,10,10,10),new Padding(0,0,0,8)),0,4);
         t.Controls.Add(Txt(T("Seu computador","Your computer"),13,true),0,5);
         gpuValue.Text=vramValue.Text=heapValue.Text=disk.Text="—";
         var hardware=Grid(4,1);hardware.Controls.Add(MetricCard("GPU",gpuValue,"\uE950"),0,0);hardware.Controls.Add(MetricCard("VRAM",vramValue,"\uE964"),1,0);
@@ -100,24 +100,18 @@ sealed partial class Studio
         var selected=SelectedGame();
         bool present=selected.HasValue&&File.Exists(selected.Value.Game.Executable);
         SetTextIfChanged(libraryHint,libraryReadFailed?T("Não foi possível ler a biblioteca; o arquivo original está preservado.","Unable to read library; original file preserved."):
-            visibleGames.Count==0?T("Nenhum jogo adicionado","No games added"):visibleGames.Count+" "+T("itens na biblioteca","items in library"));
+            visibleGames.Count==0?T("Nenhum jogo adicionado","No games added"):visibleGames.Count==1?T("1 item na biblioteca","1 item in library"):visibleGames.Count+" "+T("itens na biblioteca","items in library"));
         SetTextIfChanged(selectedName,selected?.Game.Name??T("Nenhum jogo selecionado","No game selected"));
         SetTextIfChanged(subtitle,selected is null?T("Adicione um jogo local pelo ícone +.","Add a local game using the + icon."):!present?T("Executável não localizado.","Executable not found."):selected.Value.Managed?T("Configuração de runtime existente","Existing runtime configuration"):T("Execução direta • sem runtime adicional","Direct launch • no additional runtime"));
         bool canLaunch=present&&!running&&(!selected!.Value.Managed||(!managementBusy&&File.Exists(runner.Text)));if(launchGame.Enabled!=canLaunch)launchGame.Enabled=canLaunch;
-        addGame.Enabled=!running&&!libraryReadFailed;removeGame.Enabled=selected.HasValue&&!selected.Value.Managed&&!running&&!libraryReadFailed;
+        gameHistory.Enabled=selected.HasValue&&!selected.Value.Managed;editGame.Enabled=selected.HasValue&&!selected.Value.Managed&&!running&&!libraryReadFailed;addGame.Enabled=!running&&!libraryReadFailed;removeGame.Enabled=selected.HasValue&&!selected.Value.Managed&&!running&&!libraryReadFailed;
     }
     void AddLocalGame()
     {
         if(running||libraryReadFailed)return;
-        using var dialog=new OpenFileDialog{Title=T("Selecionar jogo instalado","Select installed game"),Filter=T("Executáveis (*.exe)|*.exe","Executables (*.exe)|*.exe"),CheckFileExists=true,Multiselect=true};
+        using var dialog=new OpenFileDialog{Title=T("Selecionar jogo instalado","Select installed game"),Filter=T("Executáveis (*.exe)|*.exe","Executables (*.exe)|*.exe"),CheckFileExists=true,Multiselect=false};
         if(dialog.ShowDialog(this)!=DialogResult.OK)return;
-        try{
-            LocalGame[] next=localGames.ToArray();
-            foreach(var path in dialog.FileNames)next=GameLibrary.Add(next,path);
-            GameLibrary.Save(LibraryFile,next);localGames.Clear();localGames.AddRange(next);RefreshDashboard();
-            int i=visibleGames.FindIndex(x=>!x.Managed&&string.Equals(x.Game.Executable,dialog.FileNames[0],StringComparison.OrdinalIgnoreCase));
-            if(i>=0)libraryGrid.CurrentCell=libraryGrid.Rows[i].Cells[0];
-        }catch(Exception ex){MessageBox.Show(this,ex.Message);}
+        ImportGame(dialog.FileName);
     }
     void RemoveLocalGame()
     {
@@ -129,6 +123,6 @@ sealed partial class Studio
     {
         if(running||SelectedGame() is not {} selected||!File.Exists(selected.Game.Executable))return;
         if(selected.Managed){if(!managementBusy)Launch();return;}
-        LaunchLocal(selected.Game.Executable);
+        LaunchLocal(selected.Game);
     }
 }

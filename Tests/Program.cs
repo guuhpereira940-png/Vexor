@@ -81,6 +81,8 @@ try{
  var games=GameLibrary.Add([],exe);Check(games.Length==1&&games[0].Name=="Example","add installed executable");
  Check(GameLibrary.Add(games,exe).Length==1,"duplicate path ignored");
  GameLibrary.Save(file,games);Check(GameLibrary.Load(file).SequenceEqual(games),"persist local library");
+ var configured=games[0] with {Arguments="--example",WorkingDirectory=libraryTest}; GameLibrary.Save(file,[configured]); var restored=GameLibrary.Load(file)[0]; Check(restored==configured,"per-game profile roundtrip"); var start=GameLibrary.StartInfo(restored); Check(start.Arguments=="--example"&&start.WorkingDirectory==libraryTest&&!start.UseShellExecute,"native launch respects profile without shell");
+ var history=Path.Combine(libraryTest,"history.jsonl");var now=DateTimeOffset.UtcNow;LocalSessions.Append(history,new(exe,now,now.AddSeconds(10),0)); Check(LocalSessions.ForGame(history,exe).Length==1&&LocalSessions.ForGame(history,exe+".other").Length==0,"per-game session history isolated");
  GameLibrary.Save(file,[]);Check(GameLibrary.Load(file).Length==0&&File.Exists(exe),"remove library entry preserves executable");
  bool bad=false;try{GameLibrary.Add([],"not-an-executable.txt");}catch(ArgumentException){bad=true;}Check(bad,"reject invalid game path");
 }finally{Directory.Delete(libraryTest,true);}

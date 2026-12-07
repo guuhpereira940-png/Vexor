@@ -11,6 +11,7 @@ internal static class Program
     static void Main(string[] args)
     {
         ApplicationConfiguration.Initialize(); Application.SetColorMode(SystemColorMode.Dark);
+        if(DesktopInstaller.Requested(args)){DesktopInstaller.Run();return;}
         string? preview=args.Contains("--clean-preview")?Path.Combine(Path.GetTempPath(),"Vexor-clean-preview-"+Guid.NewGuid().ToString("N")):null;
         Application.Run(new Studio(preview));
     }
@@ -162,20 +163,20 @@ sealed partial class Studio : Form
         try{var d=new DriveInfo(Path.GetPathRoot(CacheDir)!);SetTextIfChanged(disk,$"{d.AvailableFreeSpace/1073741824d:F2} GiB");}catch{}
         RefreshLibraryState();
     }
-    void LaunchLocal(string executable)
+    void LaunchLocal(LocalGame localGame)
     {
         try{
-            if(!GameLibrary.IsExecutable(executable)||!File.Exists(executable))throw new InvalidOperationException(T("Selecione um executável local autorizado.","Select an authorized local executable."));
-            var path=Path.GetFullPath(executable);
-            var p=new Process{StartInfo=new ProcessStartInfo(path){UseShellExecute=false,WorkingDirectory=Path.GetDirectoryName(path)!},EnableRaisingEvents=true};
-            p.Exited+=(_,_)=>{if(!IsDisposed&&IsHandleCreated)BeginInvoke((Action)(()=>{running=false;localSession=false;p.Dispose();RefreshInfo();status.Text=T("Aplicativo encerrado.","Application closed.");}));};
+
+            var start=GameLibrary.StartInfo(localGame);var started=DateTimeOffset.Now;
+            var p=new Process{StartInfo=start,EnableRaisingEvents=true};
+            p.Exited+=(_,_)=>{if(!IsDisposed&&IsHandleCreated)BeginInvoke((Action)(()=>{running=false;localSession=false;try{LocalSessions.Append(Path.Combine(state,"local-sessions.jsonl"),new(localGame.Executable,started,DateTimeOffset.Now,p.ExitCode));}catch{}p.Dispose();RefreshInfo();status.Text=T("Aplicativo encerrado.","Application closed.");}));};
             localSession=true;running=true;if(!p.Start()){running=false;p.Dispose();throw new InvalidOperationException("Launch failed.");}status.Text=T("Aplicativo em execução.","Application running.");RefreshInfo();
         }catch(Exception ex){running=false;localSession=false;RefreshInfo();MessageBox.Show(this,ex.Message);}
     }
     void Launch()
     {
         if(running||managementBusy)return;
-        if(directLaunch.Checked){LaunchLocal(game.Text);return;}
+        if(directLaunch.Checked){LaunchLocal(GameLibrary.Describe(game.Text));return;}
         try
         {
             if(Process.GetProcessesByName("larp").Length>0)throw new InvalidOperationException("Já existe uma sessão do Larp em execução.");
