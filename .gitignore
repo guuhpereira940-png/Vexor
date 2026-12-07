@@ -1,0 +1,17 @@
+bin/
+obj/
+**/bin/
+**/obj/
+*.bak
+.vs/
+*.user
+*.lnk
+docs/
+Tools/
+Migrate-Legacy.ps1
+*.log
+*.zip
+*.msi
+preferences.json
+language.txt
+migration-*.json
